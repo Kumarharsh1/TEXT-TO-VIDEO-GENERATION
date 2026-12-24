@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { providers, getProvider } from "./providers";
 import type { Mode, GenerateResult } from "./types";
 import { getApiKey, setApiKey, getEndpoint, setEndpoint, getWorkflow, setWorkflow } from "./lib/storage";
+import { getProxyUrl, setProxyUrl } from "./lib/proxy";
 import { downloadUrl } from "./lib/utils";
 
 const MODES: { id: Mode; label: string }[] = [
@@ -26,6 +27,7 @@ export default function App() {
   // settings state
   const [endpoint, setEndpointState] = useState(getEndpoint());
   const [workflow, setWorkflowState] = useState(getWorkflow());
+  const [proxyUrl, setProxyUrlState] = useState(getProxyUrl());
   const [keys, setKeys] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -76,6 +78,8 @@ export default function App() {
   function saveSettings() {
     setEndpoint(endpoint);
     setWorkflow(workflow);
+    setProxyUrl(proxyUrl);
+    setProxyUrlState(proxyUrl);
     Object.entries(keys).forEach(([id, v]) => setApiKey(id, v));
     alert("Saved");
   }
@@ -183,6 +187,11 @@ export default function App() {
           <div className="row">
             <label>ComfyUI workflow JSON (optional)</label>
             <textarea value={workflow} onChange={(e) => setWorkflowState(e.target.value)} rows={8} placeholder='Paste a ComfyUI workflow (API format) for video/image-to-video...' />
+          </div>
+          <div className="row">
+            <label>Proxy URL (optional, for CORS-blocked providers)</label>
+            <input value={proxyUrl} onChange={(e) => setProxyUrlState(e.target.value)} placeholder="/proxy or http://127.0.0.1:3007" />
+            <small>Leave empty for direct calls. In dev, /proxy is built in. For production, run: node server/proxy.mjs</small>
           </div>
           <h3>API keys</h3>
           {providers.filter((p) => p.needsApiKey).map((p) => (

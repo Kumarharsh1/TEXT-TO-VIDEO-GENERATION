@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 export const localEndpoint: Provider = {
   id: "local",
@@ -10,7 +11,7 @@ export const localEndpoint: Provider = {
   setupHint: "Start your local server, then set its base URL in Settings.",
   async generate(req, ctx): Promise<GenerateResult> {
     const endpoint = (ctx.endpoint || "http://127.0.0.1:7860").replace(/\/$/, "");
-    const r = await fetch(`${endpoint}/generate`, {
+    const r = await pfetch(`${endpoint}/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -26,7 +27,7 @@ export const localEndpoint: Provider = {
     if (!r.ok) {
       // try Automatic1111-style txt2img fallback
       if (req.mode === "text2image") {
-        const r2 = await fetch(`${endpoint}/sdapi/v1/txt2img`, {
+        const r2 = await pfetch(`${endpoint}/sdapi/v1/txt2img`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt: req.prompt, width: req.width || 512, height: req.height || 512, steps: 20 }),

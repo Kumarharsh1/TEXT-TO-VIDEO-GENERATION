@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 const DEFAULTS: Record<string, string> = {
   text2image: "fal-ai/flux/schnell",
@@ -24,7 +25,7 @@ export const fal: Provider = {
     if (req.width) input.image_size = { width: req.width, height: req.height };
     if (req.duration) input.duration = req.duration;
 
-    const submit = await fetch(`https://queue.fal.run/${model}`, {
+    const submit = await pfetch(`https://queue.fal.run/${model}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Key ${ctx.apiKey}` },
       body: JSON.stringify(input),
@@ -35,7 +36,7 @@ export const fal: Provider = {
 
     for (let i = 0; i < 300; i++) {
       await new Promise((r) => setTimeout(r, 3000));
-      const st = await fetch(`https://queue.fal.run/${model}/requests/${request_id}/status`, {
+      const st = await pfetch(`https://queue.fal.run/${model}/requests/${request_id}/status`, {
         headers: { Authorization: `Key ${ctx.apiKey}` },
       });
       if (!st.ok) throw new Error(`Fal status ${st.status}`);
@@ -44,7 +45,7 @@ export const fal: Provider = {
       if (sj.status === "FAILED") throw new Error(`Fal failed: ${sj.error || "unknown"}`);
     }
 
-    const res = await fetch(`https://queue.fal.run/${model}/requests/${request_id}`, {
+    const res = await pfetch(`https://queue.fal.run/${model}/requests/${request_id}`, {
       headers: { Authorization: `Key ${ctx.apiKey}` },
     });
     if (!res.ok) throw new Error(`Fal result ${res.status}: ${await res.text()}`);

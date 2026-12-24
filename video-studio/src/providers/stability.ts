@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 import { dataUrlToBlob } from "../lib/utils";
 
 const API = "https://api.stability.ai/v2beta";
@@ -18,7 +19,7 @@ export const stability: Provider = {
       const fd = new FormData();
       fd.append("prompt", req.prompt);
       fd.append("output_format", "png");
-      const r = await fetch(`${API}/stable-image/generate/sd3`, {
+      const r = await pfetch(`${API}/stable-image/generate/sd3`, {
         method: "POST",
         headers: { Authorization: `Bearer ${ctx.apiKey}`, Accept: "image/*" },
         body: fd,
@@ -35,7 +36,7 @@ export const stability: Provider = {
       fd.append("seed", String(req.seed ?? 0));
       fd.append("cfg_scale", "1.8");
       fd.append("motion_bucket_id", "127");
-      const start = await fetch(`${API}/image-to-video`, {
+      const start = await pfetch(`${API}/image-to-video`, {
         method: "POST",
         headers: { Authorization: `Bearer ${ctx.apiKey}`, Accept: "application/json" },
         body: fd,
@@ -46,7 +47,7 @@ export const stability: Provider = {
       // poll
       for (let i = 0; i < 120; i++) {
         await new Promise((r) => setTimeout(r, 5000));
-        const res = await fetch(`${API}/image-to-video/result/${id}`, {
+        const res = await pfetch(`${API}/image-to-video/result/${id}`, {
           headers: { Authorization: `Bearer ${ctx.apiKey}`, Accept: "video/*" },
         });
         if (res.status === 202) continue;

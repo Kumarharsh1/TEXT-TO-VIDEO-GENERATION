@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 const DEFAULTS: Record<string, string> = {
   text2image: "stabilityai/stable-diffusion-xl-base-1.0",
@@ -30,7 +31,7 @@ export const huggingface: Provider = {
       body = { inputs: req.image.split(",")[1] || req.image };
     }
 
-    const r = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
+    const r = await pfetch(`https://api-inference.huggingface.co/models/${model}`, {
       method: "POST",
       headers,
       body: JSON.stringify(body),

@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 const API = "https://api.replicate.com/v1";
 
@@ -26,7 +27,7 @@ export const replicate: Provider = {
     if (req.duration) input.duration = req.duration;
     if (req.width) input.width = req.width;
     if (req.height) input.height = req.height;
-    const start = await fetch(`${API}/models/${model}/predictions`, {
+    const start = await pfetch(`${API}/models/${model}/predictions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${ctx.apiKey}`, Prefer: "wait" },
       body: JSON.stringify({ input }),
@@ -37,7 +38,7 @@ export const replicate: Provider = {
     if (!getUrl) throw new Error("No poll URL");
     for (let i = 0; i < 300 && pred.status !== "succeeded" && pred.status !== "failed" && pred.status !== "canceled"; i++) {
       await new Promise((r) => setTimeout(r, 3000));
-      const r = await fetch(getUrl, { headers: { Authorization: `Bearer ${ctx.apiKey}` } });
+      const r = await pfetch(getUrl, { headers: { Authorization: `Bearer ${ctx.apiKey}` } });
       if (!r.ok) throw new Error(`Replicate poll ${r.status}`);
       pred = await r.json();
     }

@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 export const pollinations: Provider = {
   id: "pollinations",
@@ -16,7 +17,7 @@ export const pollinations: Provider = {
     const seed = req.seed ?? Math.floor(Math.random() * 1e9);
     const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(req.prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
     // verify it loads
-    const r = await fetch(url);
+    const r = await pfetch(url);
     if (!r.ok) throw new Error(`Pollinations ${r.status}`);
     const blob = await r.blob();
     const obj = URL.createObjectURL(blob);

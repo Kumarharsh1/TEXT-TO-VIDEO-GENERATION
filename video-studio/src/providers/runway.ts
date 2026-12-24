@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 const API = "https://api.dev.runwayml.com/v1";
 
@@ -24,7 +25,7 @@ export const runway: Provider = {
     if (req.duration) body.duration = req.duration;
     if (req.width && req.height) body.ratio = `${req.width}:${req.height}`;
 
-    const start = await fetch(`${API}${endpoint}`, {
+    const start = await pfetch(`${API}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${ctx.apiKey}`, "X-Runway-Version": "2024-11-06" },
       body: JSON.stringify(body),
@@ -35,7 +36,7 @@ export const runway: Provider = {
 
     for (let i = 0; i < 300; i++) {
       await new Promise((r) => setTimeout(r, 5000));
-      const r = await fetch(`${API}/tasks/${id}`, {
+      const r = await pfetch(`${API}/tasks/${id}`, {
         headers: { Authorization: `Bearer ${ctx.apiKey}`, "X-Runway-Version": "2024-11-06" },
       });
       if (!r.ok) throw new Error(`Runway poll ${r.status}`);

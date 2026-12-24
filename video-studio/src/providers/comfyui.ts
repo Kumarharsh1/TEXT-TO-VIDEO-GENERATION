@@ -1,4 +1,5 @@
 import type { Provider, GenerateRequest, GenerateResult, ProviderContext } from "../types";
+import { pfetch } from "../lib/proxy";
 
 function defaultImageWorkflow(prompt: string, seed: number) {
   return {
@@ -34,7 +35,7 @@ export const comfyui: Provider = {
     // inject prompt if a node 6 exists
     if (workflow?.["6"]?.inputs?.text !== undefined) workflow["6"].inputs.text = req.prompt;
 
-    const submit = await fetch(`${endpoint}/prompt`, {
+    const submit = await pfetch(`${endpoint}/prompt`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: workflow }),
@@ -45,7 +46,7 @@ export const comfyui: Provider = {
 
     for (let i = 0; i < 600; i++) {
       await new Promise((r) => setTimeout(r, 2000));
-      const h = await fetch(`${endpoint}/history/${prompt_id}`);
+      const h = await pfetch(`${endpoint}/history/${prompt_id}`);
       if (!h.ok) continue;
       const hist = await h.json();
       const entry = hist?.[prompt_id];
@@ -66,7 +67,7 @@ export const comfyui: Provider = {
       }
       if (!file) continue;
       const params = new URLSearchParams({ filename: file.filename, subfolder: file.subfolder || "", type: file.type || "output" });
-      const r = await fetch(`${endpoint}/view?${params}`);
+      const r = await pfetch(`${endpoint}/view?${params}`);
       if (!r.ok) throw new Error(`ComfyUI view ${r.status}`);
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
