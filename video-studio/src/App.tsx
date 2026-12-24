@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { forMode } from "./providers";
 import { blobToDataUrl } from "./lib/http";
 import type { GenerateResult, Mode } from "./types";
+import Mascot, { CREW } from "./Mascot";
 
-const MODES: { id: Mode; label: string; example: string }[] = [
-  { id: "text2image", label: "Text → Image", example: "A lighthouse on a rocky coast at golden hour, photograph" },
-  { id: "text2video", label: "Text → Video", example: "Waves rolling onto a beach at sunrise, slow camera push" },
-  { id: "image2video", label: "Image → Video", example: "Slow zoom in" },
-  { id: "text2game", label: "Text → Game", example: "A fast green snake game" },
+const MODES: { id: Mode; label: string; icon: string; ideas: string[] }[] = [
+  { id: "text2image", label: "Text → Image", icon: "🎨", ideas: ["A lighthouse on a rocky coast at golden hour, photograph", "A glass greenhouse on Mars at dusk", "Macro photo of dew on a fern"] },
+  { id: "text2video", label: "Text → Video", icon: "🎬", ideas: ["Waves rolling onto a beach at sunrise, slow camera push", "A paper boat sailing down a rainy street", "Clouds racing over snowy mountains"] },
+  { id: "image2video", label: "Image → Video", icon: "✨", ideas: ["Slow zoom in", "Zoom out and pan left", "Gentle pan right"] },
+  { id: "text2game", label: "Text → Game", icon: "🎮", ideas: ["A fast green snake game", "Slow pink pong", "Catch the yellow blocks"] },
 ];
 
 const SIZES = { Square: [512, 512], Landscape: [1280, 720], Portrait: [720, 1280] } as const;
@@ -78,20 +79,35 @@ export default function App() {
     }
   }
 
-  const example = MODES.find((m) => m.id === mode)!.example;
+  const { ideas } = MODES.find((m) => m.id === mode)!;
+  const crew = CREW[mode];
   const file = result?.type === "game" ? "game.html" : result?.type === "video" ? "video.webm" : "image.png";
   const href = result && (result.type === "game" ? `data:text/html;charset=utf-8,${encodeURIComponent(result.url)}` : result.url);
 
   return (
-    <div className="app">
+    <div className="app" data-mode={mode}>
+      <div className="sky" aria-hidden="true">
+        <i /><i /><i />
+        {Array.from({ length: 18 }, (_, n) => <b key={n} style={{ left: `${(n * 53) % 100}%`, top: `${(n * 37) % 100}%`, animationDelay: `${(n % 6) * 0.7}s` }} />)}
+      </div>
       <header>
-        <h1>Text to Video Studio</h1>
-        <p>Images, videos and browser games from text or a picture. Free options and your own API keys.</p>
+        <div>
+          <span className="badge">Free options · Your own keys</span>
+          <h1>Type it. <em>Watch it come alive.</em></h1>
+          <p>Text to Video Studio makes images, videos and browser games from words or a picture.</p>
+        </div>
+        <div className="buddy">
+          <p className="bubble" key={mode + String(busy)}>{busy ? "Working on it…" : crew.line}</p>
+          <Mascot mode={mode} busy={busy} />
+          <strong>{crew.name}</strong>
+        </div>
       </header>
       <nav>
         {MODES.map((m) => (
-          <button key={m.id} className={m.id === mode ? "active" : ""} disabled={busy} onClick={() => { setMode(m.id); setResult(null); }}>
+          <button key={m.id} aria-label={m.label} aria-pressed={m.id === mode} className={m.id === mode ? "active" : ""} data-mode={m.id} disabled={busy} onClick={() => { setMode(m.id); setResult(null); }}>
+            <span>{m.icon}</span>
             {m.label}
+            <small>with {CREW[m.id].name}</small>
           </button>
         ))}
       </nav>
@@ -146,8 +162,11 @@ export default function App() {
 
         <label>
           Prompt
-          <textarea rows={3} value={prompt} placeholder={example} onChange={(e) => setPrompt(e.target.value)} />
+          <textarea rows={3} value={prompt} placeholder={ideas[0]} onChange={(e) => setPrompt(e.target.value)} />
         </label>
+        <div className="ideas">
+          {ideas.map((idea) => <button key={idea} type="button" onClick={() => setPrompt(idea)}>{idea}</button>)}
+        </div>
 
         {mode !== "text2game" && (
           <div className="inline">
@@ -167,6 +186,7 @@ export default function App() {
         )}
 
         <button className="primary" disabled={busy || !prompt.trim()} onClick={generate}>{busy ? "Generating…" : "Generate"}</button>
+        {busy && <div className="loader" aria-hidden="true"><i /></div>}
         {status && <p className="status" role="status">{status}</p>}
         {error && <p className="error" role="alert">{error}</p>}
 

@@ -8,7 +8,7 @@ Make **images, videos and browser games** from a line of text or a picture, with
 
 *A game running inside the app (built-in template, no key).*
 
-![The studio home screen](docs/studio/home.png)
+![Making an image](docs/studio/home.png)
 
 ## What you can make
 
