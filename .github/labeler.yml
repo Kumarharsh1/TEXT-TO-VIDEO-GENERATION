@@ -1,0 +1,53 @@
+"area: agent":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/chat/**"
+          - "apps/web/src/**/chat*"
+          - "skills/**"
+
+"area: canvas":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/canvas/**"
+          - "apps/web/src/**/canvas*"
+
+"area: models":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/generate/**"
+          - "packages/engine/src/providers/**"
+
+"area: runtime":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/preview/**"
+          - "packages/game-server/**"
+          - "sdk/**"
+
+"area: desktop":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "apps/desktop/**"
+          - "scripts/{desktop,package,release,sign}.ts"
+          - "install.{sh,ps1}"
+          - ".github/workflows/release.yml"
+
+"area: publish":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/share/**"
+
+"area: plugins":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/engine/src/plugins/**"
+          - "packages/engine/src/skills/**"
+          - "plugins/**"
+          - "sdk/plugin-ui/**"
+          - "docs/plugins.md"
+          - "docs/skills.md"
+
+"area: ui":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "apps/web/**"

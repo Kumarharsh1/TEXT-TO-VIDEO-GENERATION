@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f1115; color: #e6e6e6; }
+.app { max-width: 900px; margin: 0 auto; padding: 24px; }
+header h1 { margin: 0; }
+header p { color: #9aa; margin: 4px 0 12px; }
+nav { display: flex; gap: 8px; margin-bottom: 16px; }
+nav button { background: #1c1f26; color: #e6e6e6; border: 1px solid #2a2f3a; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+nav button.active { background: #3b82f6; border-color: #3b82f6; }
+main { background: #161922; border: 1px solid #2a2f3a; border-radius: 12px; padding: 20px; }
+.row { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.row.inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row.inline label { margin-right: 4px; }
+label { font-weight: 600; font-size: 14px; }
+input, textarea, select { background: #0f1115; color: #e6e6e6; border: 1px solid #2a2f3a; border-radius: 8px; padding: 8px 10px; font-size: 14px; width: 100%; }
+textarea { resize: vertical; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { background: #1c1f26; color: #e6e6e6; border: 1px solid #2a2f3a; padding: 8px 12px; border-radius: 20px; cursor: pointer; }
+.chip.active { background: #3b82f6; border-color: #3b82f6; }
+.provider-info { background: #1c1f26; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.warn { color: #f59e0b; }
+.primary { background: #3b82f6; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.error { background: #3b1f1f; color: #fca5a5; padding: 12px; border-radius: 8px; margin-top: 12px; }
+.result { margin-top: 20px; }
+.result img, .result video { max-width: 100%; border-radius: 8px; }
+.preview { max-width: 200px; margin-top: 8px; border-radius: 8px; }
+.setup-card { background: #1c1f26; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
+.setup-card code { display: block; background: #0f1115; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
+.setup-card a { color: #60a5fa; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { border: 1px solid #2a2f3a; padding: 8px; text-align: left; }
+.note { color: #9aa; font-size: 13px; }
+small { color: #9aa; }
+a { color: #60a5fa; }

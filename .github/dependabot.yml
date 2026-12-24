@@ -1,0 +1,69 @@
+# GitHub reads this file from the default branch only. Pull requests target `dev`.
+# Both run on the 1st and 15th: Dependabot has no two-week interval.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directories:
+      - /
+      - /sdk
+    target-branch: dev
+    schedule:
+      interval: cron
+      cronjob: "0 6 1,15 * *"
+    # Wait a week after a release, so a bad release is withdrawn before it gets here.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - "type: chore"
+    groups:
+      # Packages released together move together, major updates included.
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      # The engine drives Pi over its RPC; typebox is kept at Pi's version.
+      pi:
+        patterns: ["@earendil-works/*", typebox]
+      colyseus:
+        patterns: ["@colyseus/*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # The CLI and the desktop shell, each with its own lockfile.
+  - package-ecosystem: cargo
+    directories:
+      - /crates/omg
+      - /apps/desktop
+    target-branch: dev
+    schedule:
+      interval: cron
+      cronjob: "0 6 1,15 * *"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - "type: chore"
+    groups:
+      # Tauri's crates are released together.
+      tauri:
+        patterns: ["tauri", "tauri-*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+    target-branch: dev
+    schedule:
+      interval: cron
+      cronjob: "0 6 1,15 * *"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(ci)
+    labels:
+      - "type: chore"
+    groups:
+      actions:
+        patterns: ["*"]
