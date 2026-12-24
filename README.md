@@ -1,5 +1,7 @@
 # Text to Video Studio
 
+**Live app:** https://text-to-video-studio-wlp3.onrender.com (free server, the first visit can take about a minute)
+
 Make **images, videos and browser games** from a line of text or a picture, with free options or your own API key.
 
 ![Gameplay recorded from the app](docs/studio/game.gif)
