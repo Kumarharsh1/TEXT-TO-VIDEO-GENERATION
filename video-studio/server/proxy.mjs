@@ -15,10 +15,12 @@ const server = http.createServer(async (req, res) => {
   req.on("end", async () => {
     const body = Buffer.concat(chunks);
     const headers = {};
+    const drop = new Set(["host", "connection", "origin", "referer", "sec-fetch-mode", "sec-fetch-site", "sec-fetch-dest", "sec-fetch-user", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform"]);
     for (const [k, v] of Object.entries(req.headers)) {
-      if (k.toLowerCase() === "host" || k.toLowerCase() === "connection") continue;
+      if (drop.has(k.toLowerCase())) continue;
       if (typeof v === "string") headers[k] = v;
     }
+    if (!headers["user-agent"] && !headers["User-Agent"]) headers["user-agent"] = "video-studio-proxy/1.0";
     try {
       const r = await fetch(target, {
         method: req.method,

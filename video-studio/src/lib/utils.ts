@@ -1,3 +1,5 @@
+import { pfetch } from "./proxy";
+
 export function dataUrlToBlob(dataUrl: string): Blob {
   const [meta, b64] = dataUrl.split(",");
   const mime = /data:(.*?);base64/.exec(meta)?.[1] || "application/octet-stream";
@@ -17,7 +19,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 export async function fetchAsDataUrl(url: string): Promise<string> {
-  const r = await fetch(url);
+  const r = await pfetch(url);
   if (!r.ok) throw new Error(`fetch failed ${r.status}`);
   const b = await r.blob();
   return blobToDataUrl(b);

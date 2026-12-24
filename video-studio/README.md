@@ -17,9 +17,12 @@ Open http://localhost:3006 (dev server uses port 3006 by default in this repo).
 Cloud providers (Replicate, Fal, Runway, etc.) block direct browser requests (CORS). This app now routes calls through a proxy:
 
 - In dev (`bun run dev`), a proxy is built into the Vite dev server at `/proxy`. No extra step needed.
-- In production, run the included proxy server: `node server/proxy.mjs` (default port 3007), then set "Proxy URL" in Settings to `http://127.0.0.1:3007`.
+- In production, `bun run build && bun run preview` serves the app and a built-in proxy at `/proxy` on the same origin, so cloud providers work out of the box.
+- If you serve the built `dist/` with another static server, run the included proxy: `node server/proxy.mjs` (default port 3007), then set "Proxy URL" in Settings to `http://127.0.0.1:3007`.
 
 Pollinations (free images) and local endpoints work without a proxy.
+
+If you still see "Failed to fetch", it means no proxy is reachable: run `bun run dev` (or `bun run preview` after building) instead of opening `dist/index.html` directly.
 
 ## Providers
 
