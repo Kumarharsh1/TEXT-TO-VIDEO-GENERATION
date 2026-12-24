@@ -59,13 +59,18 @@ export default function App() {
 
   async function generate() {
     if (!provider) return;
+    const apiKey = (keys[providerId] || getApiKey(provider.id) || "").trim();
+    if (provider.needsApiKey && !apiKey) {
+      setError(`${provider.name} needs an API key. Open Settings → API keys, paste your key, and Save.`);
+      return;
+    }
     setLoading(true);
     setError(null);
     setResult(null);
     try {
       const res = await provider.generate(
         { mode, prompt, image: image || undefined, width, height, duration },
-        { apiKey: getApiKey(provider.id), endpoint, workflow }
+        { apiKey, endpoint, workflow }
       );
       setResult(res);
     } catch (e: any) {
@@ -119,7 +124,7 @@ export default function App() {
           {provider && (
             <div className="provider-info">
               <b>{provider.name}</b> — {provider.description}
-              {provider.needsApiKey && !getApiKey(provider.id) && (
+              {provider.needsApiKey && !(keys[provider.id] || getApiKey(provider.id))?.trim() && (
                 <span className="warn"> ⚠ API key not set (Settings)</span>
               )}
               {provider.setupUrl && (
@@ -200,7 +205,11 @@ export default function App() {
               <input
                 type="password"
                 value={keys[p.id] || ""}
-                onChange={(e) => setKeys({ ...keys, [p.id]: e.target.value })}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setKeys({ ...keys, [p.id]: v });
+                  setApiKey(p.id, v.trim());
+                }}
                 placeholder="paste key"
               />
             </div>
