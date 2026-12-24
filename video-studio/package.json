@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "start": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "start": "node server/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/proxy.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

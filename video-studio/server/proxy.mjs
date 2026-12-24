@@ -1,47 +1,50 @@
-import http from "node:http";
+// Forwards browser requests to provider APIs that do not allow cross-origin calls.
+// Only the hosts below are reachable, so this can't be used as an open relay.
+const HOSTS = new Set(["api.openai.com", "api.stability.ai", "api.replicate.com", "queue.fal.run", "api.dev.runwayml.com"]);
+const FORWARD = ["authorization", "content-type", "accept", "prefer", "x-runway-version"];
+const MAX_BODY = 25 * 1024 * 1024;
 
-const PORT = Number(process.env.PORT || 3007);
-
-const server = http.createServer(async (req, res) => {
-  const u = new URL(req.url || "", "http://localhost");
-  const target = u.searchParams.get("url");
-  if (!target) {
-    res.statusCode = 400;
-    res.end("missing url");
-    return;
+export function allowedTarget(raw) {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && !u.port && !u.username && HOSTS.has(u.hostname) ? u : null;
+  } catch {
+    return null;
   }
-  const chunks = [];
-  req.on("data", (c) => chunks.push(c));
-  req.on("end", async () => {
-    const body = Buffer.concat(chunks);
-    const headers = {};
-    const drop = new Set(["host", "connection", "origin", "referer", "sec-fetch-mode", "sec-fetch-site", "sec-fetch-dest", "sec-fetch-user", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform"]);
-    for (const [k, v] of Object.entries(req.headers)) {
-      if (drop.has(k.toLowerCase())) continue;
-      if (typeof v === "string") headers[k] = v;
-    }
-    if (!headers["user-agent"] && !headers["User-Agent"]) headers["user-agent"] = "video-studio-proxy/1.0";
-    try {
-      const r = await fetch(target, {
-        method: req.method,
-        headers,
-        body: body.length && req.method !== "GET" && req.method !== "HEAD" ? body : undefined,
-      });
-      res.statusCode = r.status;
-      r.headers.forEach((v, k) => {
-        const kl = k.toLowerCase();
-        if (kl === "transfer-encoding" || kl === "content-encoding" || kl === "content-length") return;
-        res.setHeader(k, v);
-      });
-      const ab = await r.arrayBuffer();
-      res.end(Buffer.from(ab));
-    } catch (e) {
-      res.statusCode = 502;
-      res.end(String(e));
-    }
-  });
-});
+}
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`proxy listening on http://0.0.0.0:${PORT}`);
-});
+export async function proxy(req, res) {
+  const reply = (status, text) => {
+    res.statusCode = status;
+    res.setHeader("content-type", "text/plain");
+    res.end(text);
+  };
+  // Browsers mark cross-site calls; only this app's own pages may use the proxy.
+  if (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin") return reply(403, "cross-site request refused");
+  const target = allowedTarget(new URL(req.url || "", "http://localhost").searchParams.get("url") || "");
+  if (!target) return reply(403, "target not allowed");
+  try {
+    const chunks = [];
+    let size = 0;
+    for await (const c of req) {
+      size += c.length;
+      if (size > MAX_BODY) return reply(413, "request too large");
+      chunks.push(c);
+    }
+    const headers = {};
+    for (const k of FORWARD) if (req.headers[k]) headers[k] = req.headers[k];
+    const r = await fetch(target, {
+      method: req.method,
+      headers,
+      body: req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks),
+      redirect: "error",
+      signal: AbortSignal.timeout(180_000),
+    });
+    res.statusCode = r.status;
+    const type = r.headers.get("content-type");
+    if (type) res.setHeader("content-type", type);
+    res.end(Buffer.from(await r.arrayBuffer()));
+  } catch (e) {
+    reply(502, "upstream request failed: " + (e?.name || "error"));
+  }
+}

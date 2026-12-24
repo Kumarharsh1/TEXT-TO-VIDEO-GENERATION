@@ -1,27 +1,9 @@
-import type { Provider } from "../types";
-import { openai } from "./openai";
-import { stability } from "./stability";
-import { replicate } from "./replicate";
-import { fal } from "./fal";
-import { runway } from "./runway";
-import { huggingface } from "./huggingface";
-import { comfyui } from "./comfyui";
-import { localEndpoint } from "./local";
+import type { Mode, Provider } from "../types";
+import { pollinations, horde, motion } from "./free";
+import { templates } from "./templates";
+import { comfyui, ollama } from "./local";
+import { geminiImage, openai, stability, fal, replicate, runway } from "./cloud";
 
-import { pollinations } from "./pollinations";
+export const providers: Provider[] = [pollinations, horde, motion, templates, comfyui, ollama, geminiImage, openai, stability, fal, replicate, runway];
 
-export const providers: Provider[] = [
-  pollinations,
-  openai,
-  stability,
-  replicate,
-  fal,
-  runway,
-  huggingface,
-  comfyui,
-  localEndpoint,
-];
-
-export function getProvider(id: string): Provider | undefined {
-  return providers.find((p) => p.id === id);
-}
+export const forMode = (mode: Mode) => providers.filter((p) => p.modes.includes(mode));

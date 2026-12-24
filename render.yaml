@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: text-to-video-studio
+    runtime: node
+    plan: free
+    buildCommand: cd video-studio && npm install --include=dev && npm run build
+    startCommand: node video-studio/server/server.mjs
+    autoDeploy: true
